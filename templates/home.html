@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIR MEDICOSE - Care. Cure. Comfort.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+     
+        .hero-section {
+            position: relative;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #E8F8F5 0%, #F9FAFB 100%);
+        }
+        
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            max-width: 800px;
+            padding: 2rem;
+        }
+        
+        .brand-name {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .tagline {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+            font-weight: 500;
+            animation: fadeIn 1.2s ease-out;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 1.4s ease-out;
+        }
+
+        .medical-illustration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+ 
+        .pill {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            border-radius: 30px;
+            opacity: 0.7;
+        }
+        
+        .pill-1 {
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            top: 20%;
+            left: 10%;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .pill-2 {
+            background: linear-gradient(135deg, var(--accent-yellow), #F39C12);
+            top: 70%;
+            right: 15%;
+            animation: float 4s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+        
+        .pill-3 {
+            background: linear-gradient(135deg, var(--secondary-green), var(--primary-teal));
+            bottom: 30%;
+            left: 20%;
+            animation: float 3.5s ease-in-out infinite;
+            animation-delay: 0.5s;
+        }
+        
+        .plus-icon {
+            position: absolute;
+            font-size: 3rem;
+            color: var(--primary-teal);
+            opacity: 0.3;
+            font-weight: 300;
+        }
+        
+        .plus-1 {
+            top: 15%;
+            right: 20%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .plus-2 {
+            bottom: 25%;
+            right: 10%;
+            animation: pulse 2.5s ease-in-out infinite;
+            animation-delay: 0.5s;
+        }
+        
+        .plus-3 {
+            top: 50%;
+            left: 5%;
+            animation: pulse 2.2s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        .features-section {
+            background: var(--white);
+            padding: 4rem 0;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 2rem;
+        }
+        
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+        
+        .feature-desc {
+            color: #7F8C8D;
+        }
+   
+        .footer {
+            background: var(--text-dark);
+            color: var(--white);
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        .disclaimer-box {
+            background: #FFF3CD;
+            border: 2px solid #F5B041;
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            color: #856404;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 992px) {
+            .hero-section {
+                min-height: 70vh;
+            }
+            .brand-name {
+                font-size: 3rem;
+            }
+            .features-section {
+                padding: 3rem 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                min-height: auto;
+                padding: 3rem 0 2rem;
+            }
+            .brand-name {
+                font-size: 2.25rem;
+            }
+            .tagline {
+                font-size: 1.15rem;
+            }
+            .hero-content {
+                padding: 1.5rem 1rem;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .hero-buttons .btn {
+                width: 100%;
+            }
+            .features-section {
+                padding: 2.5rem 0;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin-top: 2rem;
+            }
+            .feature-card {
+                padding: 1.25rem;
+            }
+            .feature-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            .pill { display: none; }
+            .plus-icon { display: none; }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-section {
+                padding: 2rem 0 1.5rem;
+            }
+            .brand-name {
+                font-size: 1.75rem;
+            }
+            .tagline {
+                font-size: 1rem;
+                margin-bottom: 1.5rem;
+            }
+            .hero-content p {
+                font-size: 0.95rem !important;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .disclaimer-box {
+                font-size: 0.9rem;
+                padding: 0.75rem;
+            }
+            .footer {
+                padding: 1.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+    
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">
+                SIR MEDICOSE
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link">Medicines</a></li>
+                <li><a href="/chatbot" class="navbar-link">AI Chatbot</a></li>
+                {% if session.get('user_id') %}
+                    <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ session.get('cart', {})|length }}</span></a></li>
+                    <li><a href="/orders" class="navbar-link">My Orders</a></li>
+                    <li><a href="/prescription" class="navbar-link">Prescription</a></li>
+                    <li><a href="/logout" class="navbar-link">Logout ({{ session.get('username') }})</a></li>
+                {% else %}
+                    <li><a href="/login" class="navbar-link">Login</a></li>
+                    <li><a href="/register" class="navbar-link">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    
+ 
+    <section class="hero-section">
+        <div class="medical-illustration">
+            <div class="pill pill-1"></div>
+            <div class="pill pill-2"></div>
+            <div class="pill pill-3"></div>
+            <div class="plus-icon plus-1">+</div>
+            <div class="plus-icon plus-2">+</div>
+            <div class="plus-icon plus-3">+</div>
+        </div>
+       
+        <div class="hero-content">
+            <h1 class="brand-name">SIR MEDICOSE</h1>
+            <p class="tagline">Care. Cure. Comfort.</p>
+            <p style="font-size: 1.1rem; color: #7F8C8D; margin-bottom: 2rem;">
+                Your trusted AI-powered medical consultation and online medicine platform
+            </p>
+            <div class="hero-buttons">
+                <a href="/medicines" class="btn btn-primary">Browse Medicines</a>
+                <a href="/chatbot" class="btn btn-secondary">Talk to AI Assistant</a>
+                {% if not session.get('user_id') %}
+                    <a href="/register" class="btn btn-accent">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    
+    <div class="container">
+        <div class="disclaimer-box">
+            <strong>⚠️ EDUCATIONAL PROJECT DISCLAIMER:</strong> This is not a real medical service. 
+            Do not use this platform for actual medical diagnosis or treatment. Always consult qualified healthcare professionals 
+            for medical advice.
+        </div>
+    </div>
+    
+    <section class="features-section">
+        <div class="container">
+            <h2 class="text-center">Our Services</h2>
+            <p class="text-center" style="color: #7F8C8D; font-size: 1.1rem;">Everything you need for your healthcare journey</p>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🤖</div>
+                    <h3 class="feature-title">AI Chatbot</h3>
+                    <p class="feature-desc">Get instant guidance on common symptoms and OTC medicines</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">💊</div>
+                    <h3 class="feature-title">Online Medicines</h3>
+                    <p class="feature-desc">Browse and order from our wide range of medicines</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">📋</div>
+                    <h3 class="feature-title">Prescription Upload</h3>
+                    <p class="feature-desc">Upload your prescriptions securely for verification</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🛒</div>
+                    <h3 class="feature-title">Easy Ordering</h3>
+                    <p class="feature-desc">Simple cart system for quick and easy checkout</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+  
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 SIR MEDICOSE</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Care. Cure. Comfort.</p>
+        </div>
+    </footer>
+</body>
+</html>

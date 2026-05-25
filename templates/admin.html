@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: var(--bg-light);
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            color: var(--white);
+            padding: 2rem 0;
+        }
+        
+        .admin-header h1 {
+            color: var(--white);
+            margin: 0;
+        }
+        
+        .admin-nav {
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .admin-nav-link {
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: color var(--transition-fast);
+        }
+        
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            color: var(--primary-teal);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: all var(--transition-normal);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-teal);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #7F8C8D;
+            font-weight: 600;
+        }
+        
+        .recent-orders-section {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .orders-table th {
+            background: var(--bg-light);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .orders-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .orders-table tr:hover {
+            background: var(--bg-light);
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #D5F4E6;
+            color: var(--success-green);
+        }
+        
+        @media (max-width: 768px) {
+            .orders-table {
+                font-size: 0.9rem;
+            }
+            
+            .orders-table th,
+            .orders-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-header">
+            <div class="container">
+                <h1><img src="{{ url_for('static', filename='images/logo.png') }}" alt="" class="admin-logo">Admin Dashboard</h1>
+                <p style="margin: 0; opacity: 0.9;">Welcome, {{ session.get('username') }}</p>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="container">
+                <ul class="admin-nav-links">
+                    <li><a href="/admin" class="admin-nav-link active">Dashboard</a></li>
+                    <li><a href="/admin/orders" class="admin-nav-link">Orders</a></li>
+                    <li><a href="/admin/medicines" class="admin-nav-link">Manage Medicines</a></li>
+                    <li><a href="/admin/prescriptions" class="admin-nav-link">Prescriptions</a></li>
+                    <li><a href="/logout" class="admin-nav-link">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container" style="padding-bottom: 3rem;">
+    
+            <div class="stats-grid">
+                <div class="stat-card fade-in">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="stat-icon">💊</div>
+                    <div class="stat-value">{{ total_medicines }}</div>
+                    <div class="stat-label">Medicines</div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-value">{{ total_orders }}</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                
+                <div class="stat-card fade-in">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-value">{{ total_prescriptions }}</div>
+                    <div class="stat-label">Prescriptions</div>
+                </div>
+            </div>
+            
+            <div class="recent-orders-section">
+                <div class="section-header">
+                    <h2>Recent Orders</h2>
+                </div>
+                
+                {% if recent_orders %}
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Patient</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr style="cursor:pointer" onclick="window.location='/admin/orders/{{ order.id }}'">
+                            <td>{{ order.order_number }}</td>
+                            <td>{{ order.username }}</td>
+                            <td>{{ order.patient_name }}</td>
+                            <td>${{ "%.2f"|format(order.total) }}</td>
+                            <td>{{ order.payment_method }}</td>
+                            <td>
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="text-align: center; color: #7F8C8D; padding: 2rem;">No orders yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

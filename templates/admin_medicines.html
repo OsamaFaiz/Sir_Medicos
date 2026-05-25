@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Medicines - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: var(--bg-light);
+            padding-bottom: 3rem;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            color: var(--white);
+            padding: 2rem 0;
+        }
+        
+        .admin-header h1 {
+            color: var(--white);
+            margin: 0;
+        }
+        
+        .admin-nav {
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .admin-nav-link {
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: color var(--transition-fast);
+        }
+        
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            color: var(--primary-teal);
+        }
+        
+        .add-medicine-section {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .medicines-list {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .medicine-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .medicine-item:last-child {
+            border-bottom: none;
+        }
+        
+        .medicine-details h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .medicine-meta {
+            display: flex;
+            gap: 2rem;
+            color: #7F8C8D;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        
+        .medicine-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-danger {
+            background: var(--error-red);
+            color: var(--white);
+        }
+        
+        .btn-danger:hover {
+            background: #C0392B;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <!-- Admin Header -->
+        <div class="admin-header">
+            <div class="container">
+                <h1>Manage Medicines</h1>
+            </div>
+        </div>
+        
+        <!-- Admin Navigation -->
+        <nav class="admin-nav">
+            <div class="container">
+                <ul class="admin-nav-links">
+                    <li><a href="/admin" class="admin-nav-link">Dashboard</a></li>
+                    <li><a href="/admin/orders" class="admin-nav-link">Orders</a></li>
+                    <li><a href="/admin/medicines" class="admin-nav-link active">Manage Medicines</a></li>
+                    <li><a href="/admin/prescriptions" class="admin-nav-link">Prescriptions</a></li>
+                    <li><a href="/logout" class="admin-nav-link">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <!-- Add Medicine Form -->
+            <div class="add-medicine-section">
+                <h2>Add New Medicine</h2>
+                <form method="POST" action="/admin/add_medicine" style="margin-top: 1.5rem;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Medicine Name *</label>
+                            <input type="text" name="name" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <input type="text" name="category" class="form-input" placeholder="e.g., Pain Relief" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Price ($) *</label>
+                            <input type="number" name="price" class="form-input" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Stock *</label>
+                            <input type="number" name="stock" class="form-input" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-input" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Image URL (optional)</label>
+                        <input type="text" name="image_url" class="form-input" placeholder="/static/images/medicine.jpg">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" name="is_otc" value="1" checked>
+                            <span>Over-the-counter (OTC) medicine</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Add Medicine</button>
+                </form>
+            </div>
+            
+            <!-- Medicines List -->
+            <div class="medicines-list">
+                <h2>All Medicines ({{ medicines|length }})</h2>
+                
+                {% for medicine in medicines %}
+                <div class="medicine-item">
+                    <div class="medicine-details">
+                        <h3>{{ medicine.name }}</h3>
+                        <p style="color: #7F8C8D;">{{ medicine.description }}</p>
+                        <div class="medicine-meta">
+                            <span><strong>Category:</strong> {{ medicine.category }}</span>
+                            <span><strong>Price:</strong> ${{ "%.2f"|format(medicine.price) }}</span>
+                            <span><strong>Stock:</strong> {{ medicine.stock }}</span>
+                            <span><strong>Type:</strong> {% if medicine.is_otc %}OTC{% else %}Prescription{% endif %}</span>
+                        </div>
+                    </div>
+                    <div class="medicine-actions">
+                        <form method="POST" action="/admin/delete_medicine/{{ medicine.id }}" style="display: inline;" 
+                              onsubmit="return confirm('Are you sure you want to delete this medicine?');">
+                            <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navbar Toggle Script -->
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

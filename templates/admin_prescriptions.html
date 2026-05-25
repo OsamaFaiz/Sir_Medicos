@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-page {
+            min-height: 100vh;
+            background: var(--bg-light);
+            padding-bottom: 3rem;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            color: var(--white);
+            padding: 2rem 0;
+        }
+        
+        .admin-header h1 {
+            color: var(--white);
+            margin: 0;
+        }
+        
+        .admin-nav {
+            background: var(--white);
+            box-shadow: var(--shadow-sm);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .admin-nav-link {
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: color var(--transition-fast);
+        }
+        
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            color: var(--primary-teal);
+        }
+        
+        .prescriptions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .prescription-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-normal);
+        }
+        
+        .prescription-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .prescription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .prescription-icon {
+            font-size: 3rem;
+        }
+        
+        .prescription-info h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .prescription-meta {
+            color: #7F8C8D;
+            font-size: 0.9rem;
+        }
+        
+        .prescription-meta div {
+            margin-bottom: 0.25rem;
+        }
+        
+        .view-btn {
+            margin-top: 1rem;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-header">
+            <div class="container">
+                <h1>Uploaded Prescriptions</h1>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="container">
+                <ul class="admin-nav-links">
+                    <li><a href="/admin" class="admin-nav-link">Dashboard</a></li>
+                    <li><a href="/admin/orders" class="admin-nav-link">Orders</a></li>
+                    <li><a href="/admin/medicines" class="admin-nav-link">Manage Medicines</a></li>
+                    <li><a href="/admin/prescriptions" class="admin-nav-link active">Prescriptions</a></li>
+                    <li><a href="/logout" class="admin-nav-link">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="container">
+            {% if prescriptions %}
+            <div class="prescriptions-grid">
+                {% for prescription in prescriptions %}
+                <div class="prescription-card">
+                    <div class="prescription-header">
+                        <div class="prescription-info">
+                            <h3>Prescription #{{ prescription.id }}</h3>
+                            <div class="prescription-meta">
+                                <div><strong>Patient:</strong> {{ prescription.username }}</div>
+                                <div><strong>Uploaded:</strong> {{ prescription.uploaded_at }}</div>
+                                <div><strong>File:</strong> {{ prescription.filename }}</div>
+                            </div>
+                        </div>
+                        <div class="prescription-icon">📋</div>
+                    </div>
+                    
+                    <a href="/{{ prescription.filepath }}" target="_blank" class="btn btn-primary view-btn">
+                        View Prescription
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 4rem; background: var(--white); border-radius: var(--radius-md);">
+                <div style="font-size: 5rem; margin-bottom: 1rem;">📋</div>
+                <h2>No Prescriptions Yet</h2>
+                <p style="color: #7F8C8D;">Uploaded prescriptions will appear here</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order {{ order.order_number }} - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-page { min-height: 100vh; background: var(--bg-light); padding-bottom: 3rem; }
+        .admin-header { background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green)); color: var(--white); padding: 2rem 0; }
+        .admin-header h1 { color: var(--white); margin: 0; }
+        .admin-nav { background: var(--white); box-shadow: var(--shadow-sm); padding: 1rem 0; margin-bottom: 2rem; }
+        .admin-nav-links { display: flex; gap: 2rem; list-style: none; }
+        .admin-nav-link { color: var(--text-dark); font-weight: 600; transition: color var(--transition-fast); }
+        .admin-nav-link:hover, .admin-nav-link.active { color: var(--primary-teal); }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-header">
+            <div class="container"><h1>Order: {{ order.order_number }}</h1></div>
+        </div>
+        <nav class="admin-nav">
+            <div class="container">
+                <ul class="admin-nav-links">
+                    <li><a href="/admin" class="admin-nav-link">Dashboard</a></li>
+                    <li><a href="/admin/orders" class="admin-nav-link active">Orders</a></li>
+                    <li><a href="/admin/medicines" class="admin-nav-link">Manage Medicines</a></li>
+                    <li><a href="/admin/prescriptions" class="admin-nav-link">Prescriptions</a></li>
+                    <li><a href="/logout" class="admin-nav-link">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container" style="max-width: 900px;">
+            <a href="/admin/orders" style="color: var(--primary-teal); font-weight: 600; display:inline-block; margin-bottom: 1rem;">← Back to Orders</a>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+
+            <div class="step-card" style="margin-bottom: 1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                    <div>
+                        <h2 style="margin-bottom: 4px;">{{ order.order_number }}</h2>
+                        <span style="color: #7F8C8D;">{{ order.created_at }} | Customer: {{ order.username }}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:1rem;">
+                        <span class="status-badge status-{{ order.status }}" style="font-size: 1rem; padding: 6px 16px;">{{ order.status }}</span>
+                        <form method="POST" action="/admin/orders/{{ order.id }}/status" style="display:flex; gap:4px;">
+                            <select name="status" class="status-select">
+                                {% for s in ['Pending','Confirmed','Packed','Shipped','Delivered','Cancelled'] %}
+                                <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn-update-status">Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-card">
+                    <h3>👤 Patient Details</h3>
+                    <p><strong>Name:</strong> {{ order.patient_name }}</p>
+                    {% if order.patient_age %}<p><strong>Age:</strong> {{ order.patient_age }}</p>{% endif %}
+                    {% if order.patient_gender %}<p><strong>Gender:</strong> {{ order.patient_gender }}</p>{% endif %}
+                    <p><strong>Phone:</strong> {{ order.patient_phone }}</p>
+                </div>
+                <div class="detail-card">
+                    <h3>📍 Delivery Address</h3>
+                    {% if address %}
+                    <p>{{ address.get('full_name', '') }}</p>
+                    <p>{{ address.get('house_no', '') }}, {{ address.get('area', '') }}</p>
+                    {% if address.get('landmark') %}<p>{{ address.get('landmark') }}</p>{% endif %}
+                    <p>{{ address.get('city', '') }}, {{ address.get('state', '') }} - {{ address.get('pincode', '') }}</p>
+                    <p>📞 {{ address.get('mobile', '') }}</p>
+                    {% endif %}
+                </div>
+                <div class="detail-card">
+                    <h3>💳 Payment</h3>
+                    <p><strong>Method:</strong> {{ order.payment_method }}</p>
+                    <p><strong>Status:</strong> {{ order.payment_status|capitalize }}</p>
+                </div>
+                <div class="detail-card">
+                    <h3>📋 Totals</h3>
+                    <p><strong>Subtotal:</strong> ${{ "%.2f"|format(order.subtotal) }}</p>
+                    <p><strong>Delivery:</strong> ${{ "%.2f"|format(order.delivery_fee) }}</p>
+                    <p style="font-weight:700; color:var(--primary-teal); font-size:1.1rem;"><strong>Total:</strong> ${{ "%.2f"|format(order.total) }}</p>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <h3 style="margin-bottom: 1rem;">🛒 Ordered Items</h3>
+                <table class="order-summary-table">
+                    <thead><tr><th>Medicine</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.medicine_name }}</td>
+                            <td>${{ "%.2f"|format(item.medicine_price) }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

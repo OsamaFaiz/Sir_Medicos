@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+
+    <div class="confirmation-page">
+        <div class="confirmation-card">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="auth-logo" style="margin-bottom: 1rem;">
+            <div class="checkmark-circle">✓</div>
+            <h1 style="color: var(--success-green); margin-bottom: 0.5rem;">Order Placed Successfully!</h1>
+            <p style="color: #7F8C8D; font-size: 1.1rem; margin-bottom: 2rem;">Thank you for your order</p>
+
+            <div style="background: var(--bg-light); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; text-align: left;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                    <span style="color: #7F8C8D;">Order Number</span>
+                    <strong style="color: var(--primary-teal);">{{ order.order_number }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                    <span style="color: #7F8C8D;">Payment Method</span>
+                    <strong>{{ order.payment_method }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                    <span style="color: #7F8C8D;">Items</span>
+                    <strong>{{ items|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 2px solid var(--border-gray);">
+                    <span style="font-weight: 700; font-size: 1.1rem;">Total Amount</span>
+                    <strong style="color: var(--primary-teal); font-size: 1.25rem;">${{ "%.2f"|format(order.total) }}</strong>
+                </div>
+            </div>
+
+            <div style="background: #E8F8F5; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 2rem; font-size: 0.95rem;">
+                <strong>📦 Estimated Delivery:</strong> 3-5 business days<br>
+                <strong>📧 Status:</strong> {{ order.status }}
+            </div>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="/orders/{{ order.order_number }}" class="btn btn-primary">View Order Details</a>
+                <a href="/orders" class="btn btn-secondary">My Orders</a>
+                <a href="/medicines" class="btn btn-accent">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

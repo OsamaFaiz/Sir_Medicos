@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">SIR MEDICOSE</a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link">Medicines</a></li>
+                <li><a href="/chatbot" class="navbar-link">AI Chatbot</a></li>
+                <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ session.get('cart', {})|length }}</span></a></li>
+                <li><a href="/orders" class="navbar-link" style="color: var(--primary-teal);">My Orders</a></li>
+                <li><a href="/prescription" class="navbar-link">Prescription</a></li>
+                <li><a href="/logout" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="orders-page">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1>📦 My Orders</h1>
+                <p style="color: #7F8C8D;">Track and manage your orders</p>
+            </div>
+
+            {% if orders %}
+                {% for order in orders %}
+                <a href="/orders/{{ order.order_number }}" style="text-decoration:none; color:inherit;">
+                    <div class="order-card">
+                        <div class="order-info">
+                            <h3>{{ order.order_number }}</h3>
+                            <div class="order-meta">
+                                <span>📅 {{ order.created_at }}</span>
+                                <span>💳 {{ order.payment_method }}</span>
+                                <span>👤 {{ order.patient_name }}</span>
+                            </div>
+                        </div>
+                        <div class="order-status-right">
+                            <div class="order-total">${{ "%.2f"|format(order.total) }}</div>
+                            <span class="status-badge status-{{ order.status }}">{{ order.status }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 4rem 2rem; background: var(--white); border-radius: var(--radius-md);">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">📦</div>
+                    <h2>No Orders Yet</h2>
+                    <p style="color: #7F8C8D; margin-bottom: 2rem;">Start shopping to see your orders here</p>
+                    <a href="/medicines" class="btn btn-primary">Browse Medicines</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

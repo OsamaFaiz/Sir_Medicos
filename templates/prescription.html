@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Prescription - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .prescription-page {
+            min-height: 100vh;
+            padding: 2rem 0 4rem;
+        }
+        
+        .prescription-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .upload-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            box-shadow: var(--shadow-md);
+            margin-top: 2rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .upload-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .upload-header h1 {
+            color: var(--primary-teal);
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-area {
+            border: 3px dashed var(--border-gray);
+            border-radius: var(--radius-md);
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-teal);
+            background: #E8F8F5;
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--secondary-green);
+            background: #E8F8F5;
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .info-box {
+            background: #E8F8F5;
+            border-left: 4px solid var(--primary-teal);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-top: 2rem;
+        }
+        
+        .info-box ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .info-box li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Circles -->
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">SIR MEDICOSE</a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link">Medicines</a></li>
+                <li><a href="/chatbot" class="navbar-link">AI Chatbot</a></li>
+                <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ session.get('cart', {})|length }}</span></a></li>
+                <li><a href="/orders" class="navbar-link">My Orders</a></li>
+                <li><a href="/prescription" class="navbar-link" style="color: var(--primary-teal);">Prescription</a></li>
+                <li><a href="/logout" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="prescription-page">
+        <div class="prescription-container">
+            <div class="upload-card">
+                <div class="upload-header">
+                    <h1>Upload Prescription</h1>
+                    <p style="color: #7F8C8D;">Upload your medical prescription for verification</p>
+                </div>
+                
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📄</div>
+                        <h3>Click to upload or drag and drop</h3>
+                        <p style="color: #7F8C8D; margin-top: 0.5rem;">PNG, JPG, JPEG, or PDF (Max 16MB)</p>
+                        <input type="file" name="prescription_file" id="fileInput" class="file-input" accept=".png,.jpg,.jpeg,.pdf" required>
+                    </div>
+                    
+                    <div id="filePreview" style="margin-top: 1rem; display: none;">
+                        <p><strong>Selected file:</strong> <span id="fileName"></span></p>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">
+                        Upload Prescription
+                    </button>
+                </form>
+                
+                <div class="info-box">
+                    <strong>📋 Important Information:</strong>
+                    <ul>
+                        <li>Ensure the prescription is clear and readable</li>
+                        <li>Include doctor's name and signature</li>
+                        <li>Prescription should be recent (within 6 months)</li>
+                        <li>Accepted formats: PNG, JPG, JPEG, PDF</li>
+                        <li>Maximum file size: 16MB</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1rem; background: #FFF3CD; border-radius: var(--radius-sm); color: #856404;">
+                    <strong>⚠️ Note:</strong> This is an educational project. In a real application, prescriptions would be verified by licensed pharmacists.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                fileName.textContent = e.target.files[0].name;
+                filePreview.style.display = 'block';
+            }
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                fileName.textContent = e.dataTransfer.files[0].name;
+                filePreview.style.display = 'block';
+            }
+        });
+    </script>
+    
+    <!-- Navbar Toggle Script -->
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

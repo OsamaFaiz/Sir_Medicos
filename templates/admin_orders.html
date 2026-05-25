@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-page { min-height: 100vh; background: var(--bg-light); padding-bottom: 3rem; }
+        .admin-header { background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green)); color: var(--white); padding: 2rem 0; }
+        .admin-header h1 { color: var(--white); margin: 0; }
+        .admin-nav { background: var(--white); box-shadow: var(--shadow-sm); padding: 1rem 0; margin-bottom: 2rem; }
+        .admin-nav-links { display: flex; gap: 2rem; list-style: none; }
+        .admin-nav-link { color: var(--text-dark); font-weight: 600; transition: color var(--transition-fast); }
+        .admin-nav-link:hover, .admin-nav-link.active { color: var(--primary-teal); }
+    </style>
+</head>
+<body>
+    <div class="admin-page">
+        <div class="admin-header">
+            <div class="container"><h1>📦 Manage Orders</h1></div>
+        </div>
+        <nav class="admin-nav">
+            <div class="container">
+                <ul class="admin-nav-links">
+                    <li><a href="/admin" class="admin-nav-link">Dashboard</a></li>
+                    <li><a href="/admin/orders" class="admin-nav-link active">Orders</a></li>
+                    <li><a href="/admin/medicines" class="admin-nav-link">Manage Medicines</a></li>
+                    <li><a href="/admin/prescriptions" class="admin-nav-link">Prescriptions</a></li>
+                    <li><a href="/logout" class="admin-nav-link">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+
+            <div class="admin-status-counts">
+                {% for status, count in status_counts.items() %}
+                <div class="status-count-card">
+                    <div class="count">{{ count }}</div>
+                    <div class="label">{{ status }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="background: var(--white); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm);">
+                <h2 style="margin-bottom: 1.5rem;">All Orders ({{ orders|length }})</h2>
+                {% if orders %}
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Patient</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><a href="/admin/orders/{{ order.id }}" style="color: var(--primary-teal); font-weight: 600;">{{ order.order_number }}</a></td>
+                            <td>{{ order.username }}</td>
+                            <td>{{ order.patient_name }}</td>
+                            <td style="font-weight: 700;">${{ "%.2f"|format(order.total) }}</td>
+                            <td>{{ order.payment_method }}</td>
+                            <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+                            <td>{{ order.created_at }}</td>
+                            <td>
+                                <form method="POST" action="/admin/orders/{{ order.id }}/status" style="display:flex;gap:4px;align-items:center;">
+                                    <select name="status" class="status-select">
+                                        {% for s in ['Pending','Confirmed','Packed','Shipped','Delivered','Cancelled'] %}
+                                        <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-update-status">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="text-align: center; color: #7F8C8D; padding: 2rem;">No orders yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

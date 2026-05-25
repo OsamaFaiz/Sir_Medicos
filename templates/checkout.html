@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">SIR MEDICOSE</a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link">Medicines</a></li>
+                <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ cart_items|length }}</span></a></li>
+                <li><a href="/orders" class="navbar-link">My Orders</a></li>
+                <li><a href="/logout" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="checkout-page">
+        <div class="checkout-container">
+            <div class="checkout-progress">
+                <div class="progress-step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Order Summary</div>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Patient Details</div>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Delivery Address</div>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Payment</div>
+                </div>
+            </div>
+
+            <div class="checkout-step active" id="step1">
+                <div class="step-card">
+                    <h2>📋 Order Summary</h2>
+                    <table class="order-summary-table">
+                        <thead>
+                            <tr><th>Medicine</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>${{ "%.2f"|format(item.price) }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ "%.2f"|format(item.subtotal) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="summary-totals">
+                        <div class="row"><span>Subtotal</span><span>${{ "%.2f"|format(subtotal) }}</span></div>
+                        <div class="row"><span>Delivery Fee</span><span>${{ "%.2f"|format(delivery_fee) }}</span></div>
+                        <div class="row total"><span>Total</span><span>${{ "%.2f"|format(total) }}</span></div>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <a href="/cart" class="btn btn-secondary">← Back to Cart</a>
+                    <button class="btn btn-primary" onclick="goToStep(2)">Continue →</button>
+                </div>
+            </div>
+
+
+            <div class="checkout-step" id="step2">
+                <div class="step-card">
+                    <h2>👤 Patient Details</h2>
+                    <div class="form-group">
+                        <label class="form-label">Patient Name *</label>
+                        <input type="text" id="patientName" class="form-input" placeholder="Full name of the patient" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" id="patientAge" class="form-input" placeholder="Age" min="1" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select id="patientGender" class="form-input">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="tel" id="patientPhone" class="form-input" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
+                    <button class="btn btn-primary" onclick="validateStep2()">Continue →</button>
+                </div>
+            </div>
+
+            <div class="checkout-step" id="step3">
+                <div class="step-card">
+                    <h2>📍 Delivery Address</h2>
+                    <div class="address-grid" id="addressGrid">
+                        {% for addr in addresses %}
+                        <div class="address-card" data-id="{{ addr.id }}" onclick="selectAddress(this, {{ addr.id }})">
+                            {% if addr.is_default %}<span class="addr-default">Default</span>{% endif %}
+                            <div class="addr-name">{{ addr.full_name }}</div>
+                            <div class="addr-detail">
+                                {{ addr.house_no }}, {{ addr.area }}<br>
+                                {% if addr.landmark %}{{ addr.landmark }}<br>{% endif %}
+                                {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}<br>
+                                📞 {{ addr.mobile }}
+                            </div>
+                            <span class="addr-delete" onclick="event.stopPropagation(); deleteAddress({{ addr.id }})">🗑 Delete</span>
+                        </div>
+                        {% endfor %}
+                        <div class="add-address-card" onclick="showAddressForm()">
+                            <div class="plus">+</div>
+                            <div>Add New Address</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn btn-secondary" onclick="goToStep(2)">← Back</button>
+                    <button class="btn btn-primary" onclick="validateStep3()">Continue →</button>
+                </div>
+            </div>
+
+            <div class="checkout-step" id="step4">
+                <div class="step-card">
+                    <h2>💳 Payment Method</h2>
+                    <div class="payment-options">
+                        <div class="payment-card" onclick="selectPayment(this, 'UPI')">
+                            <div class="pay-icon">📱</div>
+                            <div class="pay-label">UPI</div>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this, 'Credit Card')">
+                            <div class="pay-icon">💳</div>
+                            <div class="pay-label">Credit Card</div>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this, 'Debit Card')">
+                            <div class="pay-icon">🏦</div>
+                            <div class="pay-label">Debit Card</div>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this, 'EMI')">
+                            <div class="pay-icon">📊</div>
+                            <div class="pay-label">EMI</div>
+                        </div>
+                        <div class="payment-card" onclick="selectPayment(this, 'COD')">
+                            <div class="pay-icon">💵</div>
+                            <div class="pay-label">Cash on Delivery</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="summary-totals">
+                        <div class="row"><span>Subtotal</span><span>${{ "%.2f"|format(subtotal) }}</span></div>
+                        <div class="row"><span>Delivery Fee</span><span>${{ "%.2f"|format(delivery_fee) }}</span></div>
+                        <div class="row total"><span>Total Payable</span><span>${{ "%.2f"|format(total) }}</span></div>
+                    </div>
+                </div>
+                <div class="step-actions">
+                    <button class="btn btn-secondary" onclick="goToStep(3)">← Back</button>
+                    <button class="btn btn-primary btn-large" id="placeOrderBtn" onclick="placeOrder()" disabled>🛒 Place Order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="address-form-overlay" id="addressModal">
+        <div class="address-form-card">
+            <h2 style="margin-bottom: 1.5rem;">Add New Address</h2>
+            <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" id="addrName" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mobile Number *</label>
+                <input type="tel" id="addrMobile" class="form-input" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">House No / Flat *</label>
+                    <input type="text" id="addrHouse" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Area / Street *</label>
+                    <input type="text" id="addrArea" class="form-input" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Landmark</label>
+                <input type="text" id="addrLandmark" class="form-input">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">City *</label>
+                    <input type="text" id="addrCity" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State *</label>
+                    <input type="text" id="addrState" class="form-input" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Pincode *</label>
+                <input type="text" id="addrPincode" class="form-input" maxlength="6" required>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:0.5rem;">
+                    <input type="checkbox" id="addrDefault"> Set as default address
+                </label>
+            </div>
+            <div style="display:flex;gap:1rem;margin-top:1rem;">
+                <button class="btn btn-secondary" onclick="hideAddressForm()" style="flex:1;">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAddress()" style="flex:1;">Save Address</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedAddressId = null;
+        let selectedPayment = null;
+
+        // Auto-select default address
+        {% for addr in addresses %}
+            {% if addr.is_default %}
+                selectedAddressId = {{ addr.id }};
+                document.addEventListener('DOMContentLoaded', () => {
+                    const card = document.querySelector('[data-id="{{ addr.id }}"]');
+                    if (card) card.classList.add('selected');
+                });
+            {% endif %}
+        {% endfor %}
+
+        function showToast(msg, type='success') {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            t.textContent = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        function goToStep(step) {
+            document.querySelectorAll('.checkout-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            
+            document.querySelectorAll('.progress-step').forEach(s => {
+                const sNum = parseInt(s.dataset.step);
+                s.classList.remove('active', 'completed');
+                if (sNum < step) s.classList.add('completed');
+                if (sNum === step) s.classList.add('active');
+            });
+            currentStep = step;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function validateStep2() {
+            const name = document.getElementById('patientName').value.trim();
+            const phone = document.getElementById('patientPhone').value.trim();
+            if (!name) { showToast('Please enter patient name', 'error'); return; }
+            if (!phone || phone.length < 10) { showToast('Please enter valid phone number', 'error'); return; }
+            goToStep(3);
+        }
+
+        function selectAddress(el, id) {
+            document.querySelectorAll('.address-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedAddressId = id;
+        }
+
+        function validateStep3() {
+            if (!selectedAddressId) { showToast('Please select a delivery address', 'error'); return; }
+            goToStep(4);
+        }
+
+        function selectPayment(el, method) {
+            document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPayment = method;
+            document.getElementById('placeOrderBtn').disabled = false;
+        }
+
+        function showAddressForm() { document.getElementById('addressModal').classList.add('show'); }
+        function hideAddressForm() { document.getElementById('addressModal').classList.remove('show'); }
+
+        async function saveAddress() {
+            const fields = {
+                full_name: document.getElementById('addrName').value.trim(),
+                mobile: document.getElementById('addrMobile').value.trim(),
+                house_no: document.getElementById('addrHouse').value.trim(),
+                area: document.getElementById('addrArea').value.trim(),
+                landmark: document.getElementById('addrLandmark').value.trim(),
+                city: document.getElementById('addrCity').value.trim(),
+                state: document.getElementById('addrState').value.trim(),
+                pincode: document.getElementById('addrPincode').value.trim(),
+                is_default: document.getElementById('addrDefault').checked
+            };
+            if (!fields.full_name || !fields.mobile || !fields.house_no || !fields.area || !fields.city || !fields.state || !fields.pincode) {
+                showToast('Please fill all required fields', 'error'); return;
+            }
+            const res = await fetch('/api/addresses', {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(fields)
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Address saved!', 'success');
+                hideAddressForm();
+                location.reload();
+            }
+        }
+
+        async function deleteAddress(id) {
+            if (!confirm('Delete this address?')) return;
+            const res = await fetch(`/api/addresses/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) { showToast('Address deleted', 'info'); location.reload(); }
+        }
+
+        async function placeOrder() {
+            if (!selectedPayment) { showToast('Please select payment method', 'error'); return; }
+            if (!selectedAddressId) { showToast('Please select address', 'error'); return; }
+
+            const btn = document.getElementById('placeOrderBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            const orderData = {
+                patient_name: document.getElementById('patientName').value.trim(),
+                patient_age: document.getElementById('patientAge').value || null,
+                patient_gender: document.getElementById('patientGender').value || null,
+                patient_phone: document.getElementById('patientPhone').value.trim(),
+                address_id: selectedAddressId,
+                payment_method: selectedPayment
+            };
+
+            try {
+                const res = await fetch('/place_order', {
+                    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(orderData)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/order_confirmation/' + data.order_number;
+                } else {
+                    showToast(data.message || 'Failed to place order', 'error');
+                    btn.disabled = false;
+                    btn.textContent = '🛒 Place Order';
+                }
+            } catch (err) {
+                showToast('Error placing order', 'error');
+                btn.disabled = false;
+                btn.textContent = '🛒 Place Order';
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

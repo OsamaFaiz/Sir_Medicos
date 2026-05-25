@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order {{ order.order_number }} - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">SIR MEDICOSE</a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link">Medicines</a></li>
+                <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ session.get('cart', {})|length }}</span></a></li>
+                <li><a href="/orders" class="navbar-link" style="color: var(--primary-teal);">My Orders</a></li>
+                <li><a href="/logout" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="orders-page">
+        <div class="container" style="max-width: 900px;">
+            <div style="margin-bottom: 2rem;">
+                <a href="/orders" style="color: var(--primary-teal); font-weight: 600;">← Back to Orders</a>
+            </div>
+
+            <div class="step-card" style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <h2 style="margin-bottom: 4px;">{{ order.order_number }}</h2>
+                        <span style="color: #7F8C8D;">Placed on {{ order.created_at }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-teal);">${{ "%.2f"|format(order.total) }}</div>
+                        <span class="status-badge status-{{ order.status }}">{{ order.status }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Timeline -->
+            {% set statuses = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered'] %}
+            {% set status_icons = {'Pending': '🕐', 'Confirmed': '✅', 'Packed': '📦', 'Shipped': '🚚', 'Delivered': '🏠'} %}
+            <div class="step-card" style="margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">Order Status</h3>
+                {% if order.status != 'Cancelled' %}
+                <div class="status-timeline">
+                    {% for s in statuses %}
+                    {% set reached = statuses.index(order.status) >= statuses.index(s) if order.status in statuses else false %}
+                    {% set current = order.status == s %}
+                    <div class="timeline-step {% if reached %}reached{% endif %} {% if current %}current{% endif %}">
+                        <div class="timeline-dot">{{ status_icons[s] }}</div>
+                        <div class="timeline-label">{{ s }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 1rem; color: var(--error-red); font-weight: 600;">
+                    ❌ This order has been cancelled
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Details Grid -->
+            <div class="detail-grid">
+                <div class="detail-card">
+                    <h3>👤 Patient Details</h3>
+                    <p><strong>Name:</strong> {{ order.patient_name }}</p>
+                    {% if order.patient_age %}<p><strong>Age:</strong> {{ order.patient_age }}</p>{% endif %}
+                    {% if order.patient_gender %}<p><strong>Gender:</strong> {{ order.patient_gender }}</p>{% endif %}
+                    <p><strong>Phone:</strong> {{ order.patient_phone }}</p>
+                </div>
+                <div class="detail-card">
+                    <h3>📍 Delivery Address</h3>
+                    {% if address %}
+                    <p>{{ address.get('full_name', '') }}</p>
+                    <p>{{ address.get('house_no', '') }}, {{ address.get('area', '') }}</p>
+                    {% if address.get('landmark') %}<p>{{ address.get('landmark') }}</p>{% endif %}
+                    <p>{{ address.get('city', '') }}, {{ address.get('state', '') }} - {{ address.get('pincode', '') }}</p>
+                    <p>📞 {{ address.get('mobile', '') }}</p>
+                    {% endif %}
+                </div>
+                <div class="detail-card">
+                    <h3>💳 Payment</h3>
+                    <p><strong>Method:</strong> {{ order.payment_method }}</p>
+                    <p><strong>Status:</strong> {{ order.payment_status|capitalize }}</p>
+                </div>
+                <div class="detail-card">
+                    <h3>📋 Summary</h3>
+                    <p><strong>Subtotal:</strong> ${{ "%.2f"|format(order.subtotal) }}</p>
+                    <p><strong>Delivery:</strong> ${{ "%.2f"|format(order.delivery_fee) }}</p>
+                    <p style="font-weight: 700; color: var(--primary-teal); font-size: 1.1rem;"><strong>Total:</strong> ${{ "%.2f"|format(order.total) }}</p>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="step-card">
+                <h3 style="margin-bottom: 1rem;">🛒 Ordered Items</h3>
+                <table class="order-summary-table">
+                    <thead>
+                        <tr><th>Medicine</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.medicine_name }}</td>
+                            <td>${{ "%.2f"|format(item.medicine_price) }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+                <a href="/orders" class="btn btn-secondary">← All Orders</a>
+                <button class="btn btn-primary" onclick="reorder({{ order.id }})">🔄 Reorder</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script>
+        async function reorder(orderId) {
+            const res = await fetch(`/api/reorder/${orderId}`, { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                const badge = document.getElementById('cartBadge');
+                if (badge) { badge.textContent = data.cart_count; badge.style.display = 'flex'; }
+                const c = document.getElementById('toastContainer');
+                const t = document.createElement('div');
+                t.className = 'toast toast-success';
+                t.textContent = '✅ Items added to cart!';
+                c.appendChild(t);
+                setTimeout(() => { t.remove(); window.location.href = '/cart'; }, 1500);
+            }
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>

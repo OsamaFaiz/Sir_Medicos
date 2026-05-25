@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicines - SIR MEDICOSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .medicines-page {
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-green));
+            color: var(--white);
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .page-header h1 {
+            color: var(--white);
+            margin-bottom: 0.5rem;
+        }
+        
+        .search-filter-section {
+            background: var(--white);
+            padding: 2rem;
+            margin: -2rem auto 2rem;
+            max-width: 1000px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .search-bar input {
+            flex: 1;
+        }
+        
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            background: var(--light-gray);
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+        
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary-teal);
+            color: var(--white);
+        }
+        
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .medicine-card {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-normal);
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .medicine-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #E8F8F5, #F9FAFB);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+        
+        .medicine-info {
+            padding: 1.5rem;
+        }
+        
+        .medicine-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .medicine-desc {
+            color: #7F8C8D;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .medicine-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #E8F8F5;
+            color: var(--primary-teal);
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .medicine-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .medicine-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary-green);
+        }
+        
+        .quantity-selector {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+        
+        .quantity-btn:hover {
+            background: var(--primary-teal);
+            color: var(--white);
+        }
+        
+        .quantity-input {
+            width: 50px;
+            text-align: center;
+            padding: 0.25rem;
+            border: 2px solid var(--border-gray);
+            border-radius: var(--radius-sm);
+        }
+        
+        .add-to-cart-btn {
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .page-header { padding: 2rem 0; }
+            .page-header h1 { font-size: 1.75rem; }
+            .search-filter-section {
+                margin: -1.5rem 0.75rem 1.5rem;
+                padding: 1.25rem;
+            }
+            .search-bar {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            .medicines-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            .medicine-info { padding: 1rem; }
+            .medicine-name { font-size: 1rem; }
+            .medicine-price { font-size: 1.25rem; }
+            .medicine-image { height: 150px; font-size: 3rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .medicines-page { padding-bottom: 1.5rem; }
+            .page-header { padding: 1.5rem 0; }
+            .search-filter-section {
+                margin: -1rem 0.5rem 1rem;
+                padding: 1rem;
+            }
+            .medicines-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            .medicine-image { height: 160px; }
+            .medicine-footer { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .category-btn { font-size: 0.8rem; padding: 0.4rem 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    
+ 
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand navbar-brand-wrap"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="SIR MEDICOSE" class="navbar-logo">SIR MEDICOSE</a>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/medicines" class="navbar-link" style="color: var(--primary-teal);">Medicines</a></li>
+                <li><a href="/chatbot" class="navbar-link">AI Chatbot</a></li>
+                {% if session.get('user_id') %}
+                    <li><a href="/cart" class="navbar-link cart-link">🛒 Cart <span class="cart-badge" id="cartBadge">{{ session.get('cart', {})|length }}</span></a></li>
+                    <li><a href="/orders" class="navbar-link">My Orders</a></li>
+                    <li><a href="/prescription" class="navbar-link">Prescription</a></li>
+                    <li><a href="/logout" class="navbar-link">Logout</a></li>
+                {% else %}
+                    <li><a href="/login" class="navbar-link">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <div class="medicines-page">
+        <div class="page-header">
+            <h1>Browse Medicines</h1>
+            <p>Find the right medicine for your needs</p>
+        </div>
+ 
+        <div class="container">
+            <div class="search-filter-section">
+                <form action="/medicines" method="GET" class="search-bar">
+                    <input type="text" name="search" class="form-input" placeholder="Search medicines..." value="{{ request.args.get('search', '') }}">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+                
+                <div class="category-filters">
+                    <a href="/medicines" class="category-btn {% if not request.args.get('category') %}active{% endif %}">All</a>
+                    {% for cat in categories %}
+                        <a href="/medicines?category={{ cat.category }}" class="category-btn {% if request.args.get('category') == cat.category %}active{% endif %}">
+                            {{ cat.category }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+        
+            <div class="medicines-grid">
+                {% for medicine in medicines %}
+                <div class="medicine-card fade-in">
+                    <div class="medicine-image">💊</div>
+                    <div class="medicine-info">
+                        <h3 class="medicine-name">{{ medicine.name }}</h3>
+                        <span class="medicine-category">{{ medicine.category }}</span>
+                        <p class="medicine-desc">{{ medicine.description }}</p>
+                        
+                        <div class="medicine-footer">
+                            <span class="medicine-price">${{ "%.2f"|format(medicine.price) }}</span>
+                            <span style="color: #7F8C8D; font-size: 0.9rem;">Stock: {{ medicine.stock }}</span>
+                        </div>
+                        
+                        <form class="add-to-cart-form" data-medicine-id="{{ medicine.id }}">
+                            <div class="quantity-selector">
+                                <button type="button" class="quantity-btn qty-minus">-</button>
+                                <input type="number" name="quantity" class="quantity-input" value="1" min="1" max="{{ medicine.stock }}">
+                                <button type="button" class="quantity-btn qty-plus">+</button>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary add-to-cart-btn">
+                                Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if not medicines %}
+            <div class="text-center" style="padding: 3rem;">
+                <h3>No medicines found</h3>
+                <p style="color: #7F8C8D;">Try adjusting your search or filters</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        
+        document.querySelectorAll('.qty-minus').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('.quantity-input');
+                if (input.value > 1) {
+                    input.value = parseInt(input.value) - 1;
+                }
+            });
+        });
+        
+        document.querySelectorAll('.qty-plus').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const input = this.parentElement.querySelector('.quantity-input');
+                const max = parseInt(input.getAttribute('max'));
+                if (parseInt(input.value) < max) {
+                    input.value = parseInt(input.value) + 1;
+                }
+            });
+        });
+        
+        document.querySelectorAll('.add-to-cart-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const medicineId = this.dataset.medicineId;
+                const quantity = this.querySelector('.quantity-input').value;
+                const btn = this.querySelector('.add-to-cart-btn');
+                
+                btn.disabled = true;
+                btn.textContent = 'Adding...';
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('quantity', quantity);
+                    
+                    const response = await fetch(`/add_to_cart/${medicineId}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        btn.textContent = '✓ Added!';
+                        btn.style.background = 'var(--success-green)';
+                    
+                        const badge = document.getElementById('cartBadge');
+                        if (badge && data.cart_count !== undefined) {
+                            badge.textContent = data.cart_count;
+                            badge.style.display = 'flex';
+                        }
+                        
+                        showToast('✅ Medicine added to cart!', 'success');
+                        setTimeout(() => {
+                            btn.textContent = 'Add to Cart';
+                            btn.style.background = '';
+                            btn.disabled = false;
+                        }, 2000);
+                    } else {
+                        showToast(data.message || 'Please login to add items to cart', 'error');
+                        btn.disabled = false;
+                        btn.textContent = 'Add to Cart';
+                    }
+                } catch (error) {
+                    showToast('Error adding to cart. Please try again.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Add to Cart';
+                }
+            });
+        });
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+    
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+</body>
+</html>
